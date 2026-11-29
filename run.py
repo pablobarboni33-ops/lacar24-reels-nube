@@ -52,7 +52,7 @@ for p in pend:
     r = requests.post(f"{SITE}/wp-json/wp/v2/media", data=open(out, "rb").read(), auth=WPA, timeout=180,
                       headers={"Content-Disposition": f'attachment; filename="{out}"', "Content-Type": "video/mp4"})
     if "source_url" not in r.json():
-        print("::error::WP upload", r.status_code, str(r.json())[:200]); continue
+        print("::error::largos WP_USER", len(WPA[0]), "WP_APP_PASSWORD", len(WPA[1]), "espacios", WPA[1].count(" "), "borde", WPA[0]!=WPA[0].strip() or WPA[1]!=WPA[1].strip(), "salto", chr(10) in WPA[1]+WPA[0]); print("::error::WP upload", r.status_code, str(r.json())[:200]); continue
     url = r.json()["source_url"]
     cap = f"{t}\n\nNota completa en lacar24.com.ar (link en la bio)\n\n#Lacar24 #SanMartindelosAndes #Neuquén #Noticias"
     for nombre, d in (("reel", {"media_type": "REELS", "video_url": url, "caption": cap, "share_to_feed": "true"}), ("historia", {"media_type": "STORIES", "video_url": url})):
