@@ -3,6 +3,8 @@ name: reels
 # Repo publico: minutos de Actions ilimitados y gratis. Los secretos no se ven en el codigo ni en los logs.
 on:
   workflow_dispatch:
+    inputs:
+      forzar_id: { description: "ID de nota para forzar un reel (prueba)", required: false, default: "" }
 permissions:
   contents: read
 concurrency: { group: reels, cancel-in-progress: false }
@@ -17,6 +19,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python run.py
         env:
+          FORZAR_ID: ${{ inputs.forzar_id }}
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
           WP_USER: ${{ secrets.WP_USER }}

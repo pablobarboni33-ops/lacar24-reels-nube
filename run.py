@@ -26,6 +26,8 @@ for p in posts:
     if not p.get("featured_media") or limpio(p) in hechos or repetida(limpio(p), previos): continue
     pend.append(p); previos.append(pal(limpio(p)))
     if len(pend) >= MAX: break
+if os.environ.get("FORZAR_ID"):  # prueba manual: sube ese post aunque sea repetido
+    pend = [p for p in posts if str(p["id"]) == os.environ["FORZAR_ID"]][:1]
 print("pendientes:", [p["id"] for p in pend])
 LOG = []
 def avisar(txt):
