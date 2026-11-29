@@ -19,7 +19,7 @@ def pal(t):
     return {w for w in re.findall(r"[a-z0-9]{5,}", t) if w not in STOP}
 def repetida(t, previos):
     a = pal(t)
-    return any(len(a & b) >= 3 or (a and b and len(a & b) / len(a | b) >= 0.4) for b in previos)
+    return any(len(a & b) >= 2 or (a and b and len(a & b) / len(a | b) >= 0.4) for b in previos)
 previos = [pal(c.get("caption", "").split(chr(10))[0]) for c in caps]
 pend = []
 for p in posts:
