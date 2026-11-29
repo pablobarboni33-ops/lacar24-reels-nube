@@ -12,7 +12,21 @@ posts = requests.get(f"{SITE}/wp-json/wp/v2/posts", params={"per_page": 30, "aft
 caps = requests.get(f"{G}/{IG}/media", params={"fields": "caption", "limit": 50, "access_token": TOK}, timeout=60).json().get("data", [])
 hechos = " ".join(c.get("caption", "") for c in caps)
 def limpio(p): return html.unescape(re.sub("<[^>]+>", "", p["title"]["rendered"])).strip()
-pend = [p for p in posts if p.get("featured_media") and limpio(p) not in hechos][:MAX]
+import unicodedata
+STOP = set("martin andes junin angostura villa neuquen municipal municipio provincia provincial ciudad nueva nuevo para sobre entre desde hasta tras ante luego mientras anuncian anuncio lacar".split())
+def pal(t):
+    t = unicodedata.normalize("NFD", t.lower()); t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    return {w for w in re.findall(r"[a-z0-9]{5,}", t) if w not in STOP}
+def repetida(t, previos):
+    a = pal(t)
+    return any(len(a & b) >= 3 or (a and b and len(a & b) / len(a | b) >= 0.4) for b in previos)
+previos = [pal(c.get("caption", "").split("
+")[0]) for c in caps]
+pend = []
+for p in posts:
+    if not p.get("featured_media") or limpio(p) in hechos or repetida(limpio(p), previos): continue
+    pend.append(p); previos.append(pal(limpio(p)))
+    if len(pend) >= MAX: break
 print("pendientes:", [p["id"] for p in pend])
 LOG = []
 def avisar(txt):
