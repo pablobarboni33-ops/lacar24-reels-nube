@@ -60,9 +60,9 @@ for p in pend:
             c = requests.post(f"{G}/{IG}/media", data={**d, "access_token": TOK}, timeout=60).json()
             esperar(c["id"])
             m = requests.post(f"{G}/{IG}/media_publish", data={"creation_id": c["id"], "access_token": TOK}, timeout=60).json()
-            LOG.append(f"{i} {nombre} " + ("OK" if "id" in m else str(m)[:150])); print(LOG[-1])
+            LOG.append(f"{i} {nombre} " + ("OK" if "id" in m else str(m)[:150])); print(LOG[-1] if "id" in m else "::error::IG " + LOG[-1])
         except Exception as e:
-            LOG.append(f"{i} {nombre} ERROR {str(e)[:150]}"); print(LOG[-1])
+            LOG.append(f"{i} {nombre} ERROR {str(e)[:150]}"); print("::error::IG " + LOG[-1])
 
 if LOG: avisar("Reels Lacar 24:" + chr(10) + chr(10).join(LOG))
 if os.environ.get("DIAG"):
