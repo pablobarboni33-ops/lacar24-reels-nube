@@ -58,6 +58,7 @@ for p in pend:
     for nombre, d in (("reel", {"media_type": "REELS", "video_url": url, "caption": cap, "share_to_feed": "true"}), ("historia", {"media_type": "STORIES", "video_url": url})):
         try:
             c = requests.post(f"{G}/{IG}/media", data={**d, "access_token": TOK}, timeout=60).json()
+            if "id" not in c: raise RuntimeError(str(c)[:140] + " | largos TOK " + str(len(TOK)) + " IG " + str(len(IG)))
             esperar(c["id"])
             m = requests.post(f"{G}/{IG}/media_publish", data={"creation_id": c["id"], "access_token": TOK}, timeout=60).json()
             LOG.append(f"{i} {nombre} " + ("OK" if "id" in m else str(m)[:150])); print(LOG[-1] if "id" in m else "::error::IG " + LOG[-1])
