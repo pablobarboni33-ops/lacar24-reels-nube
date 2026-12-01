@@ -20,10 +20,17 @@ def estado(c):  # WMO -> (texto, icono)
     return "variable", "nube"
 
 def pronostico():
-    r = requests.get("https://api.open-meteo.com/v1/forecast", timeout=60, params={
-        "latitude": ",".join(str(l[1]) for l in LUGARES), "longitude": ",".join(str(l[2]) for l in LUGARES),
-        "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max",
-        "timezone": "America/Argentina/Buenos_Aires", "forecast_days": 1}).json()
+    import time
+    for i in range(8):  # Open-Meteo a veces responde 503: reintenta con espera
+        try: r = requests.get("https://api.open-meteo.com/v1/forecast", timeout=60, params={
+            "latitude": ",".join(str(l[1]) for l in LUGARES), "longitude": ",".join(str(l[2]) for l in LUGARES),
+            "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max",
+            "timezone": "America/Argentina/Buenos_Aires", "forecast_days": 1}).json()
+        except Exception as e: r = {"error": True, "reason": repr(e)}
+        if "error" not in (r if isinstance(r, dict) else {}) and r: break
+        print("open-meteo reintento", i + 1, str(r)[:100]); time.sleep(15 * (i + 1))
+    else:
+        print("::error::Open-Meteo no respondio:", str(r)[:150]); sys.exit(1)
     r = r if isinstance(r, list) else [r]
     out = []
     for (n, _, _), d in zip(LUGARES, r):
@@ -114,4 +121,7 @@ def main():
             import time; time.sleep(8)
         m = requests.post(f"{G}/{IG}/media_publish", data={"creation_id": c["id"], "access_token": TOK}, timeout=60).json()
         print(nombre, "OK" if "id" in m else "::error::IG " + str(m)[:150])
-main()
+try: main()
+except SystemExit: raise
+except Exception as e:
+    import traceback; print("::error::" + repr(e)[:200]); traceback.print_exc(); sys.exit(1)
