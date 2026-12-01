@@ -1,0 +1,26 @@
+name: clima
+# Reel diario del pronóstico. Lo dispara el Worker de Cloudflare a las 7:00 (hora argentina).
+on:
+  workflow_dispatch:
+    inputs:
+      forzar: { description: "Publicar aunque ya haya uno hoy (prueba)", required: false, default: "" }
+permissions:
+  contents: read
+concurrency: { group: clima, cancel-in-progress: false }
+jobs:
+  clima:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements.txt }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -r requirements.txt
+      - run: python clima.py
+        env:
+          FORZAR: ${{ inputs.forzar }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}

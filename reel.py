@@ -84,4 +84,4 @@ def main():
         f"[0:v]split=2[x][y];[x]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=40:10[bg];[y]scale='if(gte(iw/ih,1080/1300),-2,1080)':'if(gte(iw/ih,1080/1300),1300,-2)',crop=1080:1300:x='(iw-1080)*t/{dur}':y=0[fg];[bg][fg]overlay=0:100[b];[b][1:v]overlay=0:0,format=yuv420p[o];[2:a]asplit=2[vz][vs];[3:a]volume={MUS}[m0];[m0][vs]sidechaincompress=threshold=0.02:ratio=14:attack=15:release=450[mduck];[vz][mduck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=9,afade=t=out:st={dur-1.2}:d=1.2[a]",
         "-map", "[o]", "-map", "[a]", "-t", str(dur), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "160k", "-shortest", out])
     print(out, round(dur, 1), "s")
-main()
+if __name__ == "__main__": main()
