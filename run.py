@@ -46,7 +46,11 @@ for p in pend:
     i, t = p["id"], limpio(p)
     out = f"reel-{i}.mp4"
     try:
-        subprocess.check_call([sys.executable, "reel.py", str(i), out])
+        try:
+            subprocess.check_call([sys.executable, "noticiero.py", str(i), out])  # formato noticiero con presentadora virtual
+        except Exception as e:
+            print("::warning::noticiero fallo, uso el reel clasico:", str(e)[:120])
+            subprocess.check_call([sys.executable, "reel.py", str(i), out])  # respaldo: el reel de siempre
     except Exception as e:
         LOG.append(f"{i} video ERROR {str(e)[:120]}"); print(LOG[-1]); continue
     r = requests.post(f"{SITE}/wp-json/wp/v2/media", data=open(out, "rb").read(), auth=WPA, timeout=180,
