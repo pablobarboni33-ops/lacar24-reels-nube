@@ -1,0 +1,23 @@
+name: correo
+# Avisa a Telegram de cada correo nuevo en prensa@. Lo dispara el Worker de Cloudflare cada 5 minutos (workflow_dispatch).
+# Repo publico: minutos gratis e ilimitados. Los secretos no se ven en el codigo ni en los logs.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: correo, cancel-in-progress: false }
+jobs:
+  correo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q requests
+      - run: python correo_aviso.py
+        env:
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT_ID: ${{ secrets.TELEGRAM_OWNER_CHAT_ID }}
