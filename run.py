@@ -8,7 +8,14 @@ TOK, IG = os.environ["META_PAGE_TOKEN"], os.environ["META_IG_USER_ID"]
 WPA = (os.environ["WP_USER"], os.environ["WP_APP_PASSWORD"])
 MAX = 5  # reels por corrida (el Worker dispara cada hora): a mayor cantidad, mejor
 desde = (datetime.datetime.utcnow() - datetime.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%S")
-posts = requests.get(f"{SITE}/wp-json/wp/v2/posts", params={"per_page": 30, "after": desde, "_fields": "id,title,featured_media"}, timeout=60).json()
+posts = None
+for _i in range(5):
+    try:
+        posts = requests.get(f"{SITE}/wp-json/wp/v2/posts", params={"per_page": 30, "after": desde, "_fields": "id,title,featured_media"}, timeout=60).json(); break
+    except requests.RequestException as e:
+        print("sitio no responde, reintento", _i + 1, type(e).__name__); time.sleep(30)
+if posts is None:
+    print("sitio inaccesible: se reintenta en la proxima corrida"); sys.exit(0)
 caps = requests.get(f"{G}/{IG}/media", params={"fields": "caption", "limit": 50, "access_token": TOK}, timeout=60).json().get("data", [])
 hechos = " ".join(c.get("caption", "") for c in caps)
 def limpio(p): return html.unescape(re.sub("<[^>]+>", "", p["title"]["rendered"])).strip()
